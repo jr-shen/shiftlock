@@ -31,7 +31,7 @@ pub fn make_qp(dev: impl AsRef<str>, ty: QpType) -> Qp {
         .send_cq(&cq)
         .recv_cq(&cq)
         .sq_sig_all(false)
-        .global_routing(false)
+        .global_routing(true)
         .enable_feature(ExpFeature::ExtendedAtomics)
         .build(&pd)
         .expect("cannot create QP");
@@ -54,7 +54,7 @@ pub fn make_qp_together_with(qp: &Qp, ty: QpType, cq: Option<Cq>) -> Qp {
         .send_cq(&cq)
         .recv_cq(&cq)
         .sq_sig_all(false)
-        .global_routing(false)
+        .global_routing(true)
         .build(pd)
         .expect("cannot create QP");
 

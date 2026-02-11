@@ -374,7 +374,7 @@ async fn handle_cli(id: usize, mut stream: TcpStream, addr: SocketAddr, info: In
         .send_cq(&scq)
         .recv_cq(rcq)
         .sq_sig_all(false)
-        .global_routing(false)
+        .global_routing(true)
         .enable_feature(rrddmma::rdma::qp::ExpFeature::ExtendedAtomics)
         .build(&info.pd)
         .expect("cannot create QP");
@@ -465,7 +465,7 @@ async fn main() {
                     .send_cq(&cq)
                     .recv_cq(&cq)
                     .sq_sig_all(false)
-                    .global_routing(false)
+                    .global_routing(true)
                     .enable_feature(rrddmma::rdma::qp::ExpFeature::ExtendedAtomics)
                     .build(&pd)
                     .expect("cannot create QP");

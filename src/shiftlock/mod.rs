@@ -1225,10 +1225,14 @@ impl<'a> ShiftLockGuard<'a> {
 
 impl<'a> ShiftLockGuard<'a> {
     /// Release the lock and return the original lock instance.
-    pub fn release(self, qp: &Qp, dci: &mut Qp, dct: &Dct) -> ShiftLock<'a> {
+    pub fn release(self, qp: &Qp, dci: Option<&mut Qp>, dct: Option<&Dct>) -> ShiftLock<'a> {
         match self.ty {
             LockType::Shared => self.release_sh(qp),
-            _ => self.release_ex(qp, dci, dct),
+            _ => self.release_ex(
+                qp,
+                dci.expect("exclusive release requires DCI"),
+                dct.expect("exclusive release requires DCT"),
+            ),
         }
         self.lock
     }

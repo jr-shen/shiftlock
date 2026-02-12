@@ -14,6 +14,7 @@ use crate::{LEASE_TIME, LOCK_RECOVER};
 
 mod ahcache;
 use ahcache::NodeDct;
+pub use ahcache::register_node_endpoint;
 
 pub mod consrec;
 

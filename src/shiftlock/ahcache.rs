@@ -2,6 +2,8 @@
 #![allow(unused)]
 
 use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::RwLock;
 
 use lazy_static::lazy_static;
 use mini_moka::unsync::Cache as LocalCache;
@@ -37,6 +39,37 @@ thread_local! {
 lazy_static! {
     /// Shared cache.
     static ref GLOBAL_CACHE: GlobalCache<NodeDct, QpPeer> = GlobalCache::new(GLOBAL_CAPACITY);
+    /// Routing info indexed by logical node ID.
+    static ref NODE_ENDPOINTS: RwLock<HashMap<u16, QpEndpoint>> = RwLock::new(HashMap::new());
+}
+
+/// Register routing endpoint of a logical node.
+pub fn register_node_endpoint(node: u16, ep: QpEndpoint) {
+    NODE_ENDPOINTS
+        .write()
+        .expect("failed to lock node endpoint map for write")
+        .insert(node, ep);
+}
+
+#[inline]
+fn endpoint_for(key: NodeDct, qp: &Qp) -> QpEndpoint {
+    if let Some(route) = NODE_ENDPOINTS
+        .read()
+        .expect("failed to lock node endpoint map for read")
+        .get(&key.node)
+        .copied()
+    {
+        return QpEndpoint::new(route.gid, route.lid, route.port_num, key.dct_num);
+    }
+
+    // Fallback for legacy usage where `node` is treated as LID.
+    let (port, gid_idx) = qp.port().expect("QP not bound to local port");
+    let gid = if qp.use_global_routing() {
+        Some(port.gids()[*gid_idx as usize].gid)
+    } else {
+        None
+    };
+    QpEndpoint::new(gid, key.node, port.num(), key.dct_num)
 }
 
 /// Get-or-create an address handle in the local cache.
@@ -46,8 +79,7 @@ pub fn get_in_local_cache(key: NodeDct, qp: &Qp) -> QpPeer {
         match cache.get(&key) {
             Some(peer) => peer.clone(),
             None => {
-                // Assume `key.node` is the LID & symmetric cluster (i.e., all clients uses the same port ID).
-                let ep = QpEndpoint::new(None, key.node, qp.port().unwrap().0.num(), key.dct_num);
+                let ep = endpoint_for(key, qp);
                 let peer = qp.make_peer(ep).unwrap();
                 cache.insert(key, peer.clone());
                 peer
@@ -59,8 +91,7 @@ pub fn get_in_local_cache(key: NodeDct, qp: &Qp) -> QpPeer {
 /// Get-or-create an address handle in the global cache.
 pub fn get_in_global_cache(key: NodeDct, qp: &Qp) -> QpPeer {
     GLOBAL_CACHE.get_with(key, || {
-        // Assume `key.node` is the LID & symmetric cluster (i.e., all clients uses the same port ID).
-        let ep = QpEndpoint::new(None, key.node, qp.port().unwrap().0.num(), key.dct_num);
+        let ep = endpoint_for(key, qp);
         qp.make_peer(ep).unwrap()
     })
 }

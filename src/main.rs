@@ -57,7 +57,7 @@ async fn worker(
                 lock.acquire_ex(&qp, &mut dci, &dct, policy).await
             }
             .unwrap();
-            lock = guard.release(&qp, &mut dci, &dct);
+            lock = guard.release(&qp, Some(&mut dci), Some(&dct));
         }
         n += BATCH;
     }

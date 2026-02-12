@@ -188,7 +188,7 @@ async fn run_shiftlock(
                     };
 
                     if !rand::thread_rng().gen_bool(runargs.failprob) {
-                        guard.release(&qp, &mut dci, &dct[0]);
+                        guard.release(&qp, Some(&mut dci), Some(&dct[0]));
                     }
                 }
                 thpt += BATCH;
@@ -255,7 +255,7 @@ async fn run_shiftlock(
 
                 if !rand::thread_rng().gen_bool(runargs.failprob) {
                     for (j, guard) in guards.into_iter().enumerate() {
-                        guard.release(&qp, &mut dci, &dct[j]);
+                        guard.release(&qp, Some(&mut dci), Some(&dct[j]));
                     }
                 }
 

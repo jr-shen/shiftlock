@@ -314,8 +314,8 @@ async fn hl_amalgamate(
     con.set::<_, _, ()>(s0, 0)?;
     con.set::<_, _, ()>(c1, sb0 + cb1)?;
 
-    g0.release(meta.qp, meta.dci, meta.dct0);
-    g1.release(meta.qp, meta.dci, meta.dct1);
+    g0.release(meta.qp, Some(meta.dci), Some(meta.dct0));
+    g1.release(meta.qp, Some(meta.dci), Some(meta.dct1));
 
     Ok(())
 }
@@ -350,7 +350,7 @@ async fn hl_deposit_checking(
     let checking: i64 = con.get(&c)?;
     con.set::<_, _, ()>(c, checking + amount)?;
 
-    g0.release(meta.qp, meta.dci, meta.dct0);
+    g0.release(meta.qp, Some(meta.dci), Some(meta.dct0));
 
     Ok(())
 }
@@ -421,8 +421,8 @@ async fn hl_send_payment(
         con.set::<_, _, ()>(c1, cb1 + amount)?;
     }
 
-    g0.release(meta.qp, meta.dci, meta.dct0);
-    g1.release(meta.qp, meta.dci, meta.dct1);
+    g0.release(meta.qp, Some(meta.dci), Some(meta.dct0));
+    g1.release(meta.qp, Some(meta.dci), Some(meta.dct1));
     Ok(())
 }
 
@@ -456,7 +456,7 @@ async fn hl_transact_savings(
     let savings: i64 = con.get(&s)?;
     con.set::<_, _, ()>(s, savings + amount)?;
 
-    g0.release(meta.qp, meta.dci, meta.dct0);
+    g0.release(meta.qp, Some(meta.dci), Some(meta.dct0));
 
     Ok(())
 }
@@ -493,7 +493,7 @@ async fn hl_write_check(
         con.set::<_, _, ()>(c, checking - amount)?;
     }
 
-    g0.release(meta.qp, meta.dci, meta.dct0);
+    g0.release(meta.qp, Some(meta.dci), Some(meta.dct0));
     Ok(())
 }
 

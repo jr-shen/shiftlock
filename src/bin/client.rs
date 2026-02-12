@@ -188,7 +188,7 @@ async fn run_shiftlock(
                         }
                         .unwrap()
                     };
-                    guard.release(&qp, &mut dci, &dct[0]);
+                    guard.release(&qp, Some(&mut dci), Some(&dct[0]));
                 }
                 thpt += BATCH;
             }
@@ -245,7 +245,7 @@ async fn run_shiftlock(
                 drop(op);
 
                 for (j, guard) in guards.into_iter().enumerate() {
-                    guard.release(&qp, &mut dci, &dct[j]);
+                    guard.release(&qp, Some(&mut dci), Some(&dct[j]));
                 }
 
                 i = (i + runargs.nworkers) % trace.txns().len();
